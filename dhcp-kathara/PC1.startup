@@ -1,0 +1,6 @@
+#!/bin/bash
+
+ip link set eth0 up
+
+# solicita IP via DHCP
+dhclient eth0

@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# interfaces e IPs
+ip addr add 192.168.3.1/24 dev eth0   # lan direita
+ip link set eth0 up
+
+ip addr add 10.0.0.6/30 dev eth1      # link r1-r3
+ip link set eth1 up
+
+# habilita encaminhamento de pacotes
+echo 1 > /proc/sys/net/ipv4/ip_forward
+
+# configuração DHCP (dnsmasq) - lan direita
+cat <<EOF > /etc/dnsmasq.conf
+interface=eth0
+dhcp-range=192.168.3.10,192.168.3.100,12h
+dhcp-option=3,192.168.3.1   # gateway
+dhcp-option=6,8.8.8.8       # DNS
+EOF
+
+systemctl restart dnsmasq
+
+# rotas estáticas
+ip route add 192.168.1.0/24 via 10.0.0.5   # lan esquerda via R1
+ip route add 192.168.2.0/24 via 10.0.0.5   # lan centro via R1
+ip route add 10.0.0.0/30    via 10.0.0.5   # link r1-r2 via R1
